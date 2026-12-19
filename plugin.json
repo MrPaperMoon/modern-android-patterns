@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "modern-android-patterns",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Набор навыков для разработки Android-приложений на Kotlin и общего кода KMP. Помогает разобрать ТЗ, спроектировать модули и поведение экранов, выбрать паттерны и реализовать критерии приёмки с учётом стиля проекта. Охватывает продуктовый UX, компоненты интерфейса, рефакторинг и разделение общей логики экранов и нативных ViewModel для Android и SwiftUI.",
   "extensions": {
     "com.openai": {

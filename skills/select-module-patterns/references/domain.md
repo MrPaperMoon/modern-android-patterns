@@ -18,7 +18,7 @@
 
 ## Знания о вариантах
 
-Названия описывают рабочие роли в этом проекте. Сверяй их с контрактами. Например, Android Developers использует `interactor` и `use case` как синонимы, а здесь различие помогает выбрать гранулярность операций. [Android Developers о Domain layer](https://developer.android.com/topic/architecture/domain-layer)
+Названия в этом справочнике описывают роли компонентов. Сверяй их с контрактами. Например, Android Developers использует `interactor` и `use case` как синонимы, а здесь различие помогает выбрать гранулярность операций. [Android Developers о Domain layer](https://developer.android.com/topic/architecture/domain-layer)
 
 | Подход | Плюсы | Минусы | Что добавляет |
 |---|---|---|---|
