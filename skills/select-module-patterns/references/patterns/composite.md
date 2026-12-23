@@ -4,21 +4,21 @@
 
 Лист и группа реализуют общий контракт. Группа выполняет операцию над дочерними элементами, среди которых могут быть другие группы.
 
-**Участники.** Файл хранит размер, а папка суммирует размеры дочерних элементов через общий интерфейс.
+**Участники.** Трек хранит длительность, а плейлист суммирует длительности элементов через общий интерфейс.
 
-Папка содержит отдельные файлы и вложенные папки. Общая операция вычисления размера применима к листу и к узлу, который обходит детей.
+В плейлисте встречаются как отдельные записи, так и вложенные плейлисты. Общая операция длительности применима к листу и к узлу, который обходит детей.
 
-**Выигрыш.** Клиент вычисляет размер дерева любой глубины через один контракт.
+**Выигрыш.** Клиент вычисляет длительность дерева любой глубины через один контракт.
 
 **Цена.** Нужно определить семантику операций для группы и листа и сохранять древовидную структуру.
 
 ## Псевдокод
 
 ```text
-FileItem.size = размер файла
-Folder.size = сумма child.size
-root = Folder([FileItem(3), Folder([FileItem(4)])])
-print root.size
+Track.duration = длина записи
+Playlist.duration = сумма child.duration
+mix = Playlist([Track(3), Playlist([Track(4)])])
+print mix.duration
 ```
 
 Ожидаемый вывод примеров — `7`.
@@ -29,15 +29,15 @@ print root.size
 import java.util.List;
 
 class Demo {
-    interface Entry { int size(); }
-    record FileItem(int size) implements Entry {}
-    record Folder(List<Entry> items) implements Entry {
-        public int size() { return items.stream().mapToInt(Entry::size).sum(); }
+    interface Entry { int duration(); }
+    record Track(int duration) implements Entry {}
+    record Playlist(List<Entry> items) implements Entry {
+        public int duration() { return items.stream().mapToInt(Entry::duration).sum(); }
     }
 
     public static void main(String[] args) {
-        Entry root = new Folder(List.of(new FileItem(3), new Folder(List.of(new FileItem(4)))));
-        System.out.println(root.size());
+        Entry mix = new Playlist(List.of(new Track(3), new Playlist(List.of(new Track(4)))));
+        System.out.println(mix.duration());
     }
 }
 ```
@@ -49,24 +49,24 @@ package main
 
 import "fmt"
 
-type Entry interface{ Size() int }
-type FileItem int
+type Entry interface{ Duration() int }
+type Track int
 
-func (t FileItem) Size() int { return int(t) }
+func (t Track) Duration() int { return int(t) }
 
-type Folder []Entry
+type Playlist []Entry
 
-func (p Folder) Size() int {
+func (p Playlist) Duration() int {
 	total := 0
 	for _, item := range p {
-		total += item.Size()
+		total += item.Duration()
 	}
 	return total
 }
 
 func main() {
-	root := Folder{FileItem(3), Folder{FileItem(4)}}
-	fmt.Println(root.Size())
+	mix := Playlist{Track(3), Playlist{Track(4)}}
+	fmt.Println(mix.Duration())
 }
 ```
 
@@ -81,29 +81,29 @@ using std::shared_ptr;
 using std::make_shared;
 
 struct Entry {
-    virtual int size() const = 0;
+    virtual int duration() const = 0;
     virtual ~Entry() = default;
 };
-struct FileItem : Entry {
+struct Track : Entry {
     int length;
-    explicit FileItem(int length) : length(length) {}
-    int size() const override { return length; }
+    explicit Track(int length) : length(length) {}
+    int duration() const override { return length; }
 };
-struct Folder : Entry {
+struct Playlist : Entry {
     vector<shared_ptr<Entry>> items;
-    int size() const override {
+    int duration() const override {
         int total = 0;
-        for (const auto& item : items) total += item->size();
+        for (const auto& item : items) total += item->duration();
         return total;
     }
 };
 
 int main() {
-    auto inner = make_shared<Folder>();
-    inner->items.push_back(make_shared<FileItem>(4));
-    Folder root;
-    root.items = {make_shared<FileItem>(3), inner};
-    std::cout << root.size() << '\n';
+    auto inner = make_shared<Playlist>();
+    inner->items.push_back(make_shared<Track>(4));
+    Playlist mix;
+    mix.items = {make_shared<Track>(3), inner};
+    std::cout << mix.duration() << '\n';
 }
 ```
 
@@ -114,20 +114,20 @@ from dataclasses import dataclass
 
 
 @dataclass
-class FileItem:
-    byte_count: int
+class Track:
+    seconds: int
 
-    def size(self):
-        return self.byte_count
+    def duration(self):
+        return self.seconds
 
 
-class Folder:
+class Playlist:
     def __init__(self, items):
         self.items = items
 
-    def size(self):
-        return sum(item.size() for item in self.items)
+    def duration(self):
+        return sum(item.duration() for item in self.items)
 
 
-print(Folder([FileItem(3), Folder([FileItem(4)])]).size())
+print(Playlist([Track(3), Playlist([Track(4)])]).duration())
 ```

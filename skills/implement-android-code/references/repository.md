@@ -1,73 +1,81 @@
-# Повторная отправка результата упражнения
+# Публикация документа и границы репозитория
 
-В учебном тренажёре каждая завершённая попытка имеет свой номер. При отправке табло могло уже учесть результат, хотя приложение потеряло ответ. Повтор должен подтвердить ту же попытку. Две разные попытки с равными баллами учитываются отдельно.
+Опубликовать документ может только автор. Связь может оборваться после локальной записи или после обработки запроса на сервере. При повторе той же публикации сервер должен получить прежний идентификатор.
 
-## Контракт и порядок записи
+## Порядок операций
 
-Завершённая попытка неизменяема. Её уникальный номер и баллы сохраняются локально до отправки. Табло принимает повтор с тем же номером и теми же данными без второй записи. Если табло этого не гарантирует, одна локальная отметка не решит задачу при потере ответа.
+Для упражнения возьмём неизменяемую редакцию документа. Внешний сервис принимает повторный `put` по одному ключу без создания ещё одной публикации. Репозиторий получает хранилище, реализацию сервиса и генератор ключей.
 
 ```kotlin
-data class Score(val number: Long, val points: Int, val sent: Boolean)
+data class Document(val id: String, val isAuthor: Boolean, val content: String,
+                    val publicationId: String? = null)
 
-interface Scores {
-    suspend fun read(number: Long): Score
-    suspend fun markSent(number: Long)
+interface DocumentStore {
+    suspend fun find(id: String): Document?
+    suspend fun save(document: Document)
 }
 
-fun interface Board {
-    suspend fun put(number: Long, points: Int)
+fun interface Publisher {
+    suspend fun put(key: String, content: String)
 }
 
-class ScoreRepository(private val scores: Scores, private val board: Board) {
-    suspend fun submit(number: Long) {
-        val saved = scores.read(number)
-        if (saved.sent) return
-        board.put(saved.number, saved.points)
-        scores.markSent(saved.number)
+class DocumentRepository(
+    private val store: DocumentStore,
+    private val publisher: Publisher,
+    private val newKey: () -> String
+) {
+    private val lock = Mutex()
+
+    suspend fun publish(id: String): String = lock.withLock {
+        val document = requireNotNull(store.find(id))
+        require(document.isAuthor)
+        val key = document.publicationId ?: newKey().also {
+            store.save(document.copy(publicationId = it))
+        }
+        publisher.put(key, document.content)
+        key
     }
 }
 ```
 
-При ошибке чтения вызов табло не состоится. При потере подтверждения или сбое локальной отметки следующая отправка повторит прежний ключ. Само начисление баллов остаётся правилом тренажёра. Репозиторий согласует два источника данных.
+Проверка авторства предшествует созданию ключа. Если локальная запись не удалась, запрос не уйдёт. При ошибке отправки следующий вызов найдёт уже сохранённое значение. Внешний сервис также проверяет права пользователя.
 
-## Проверка потери ответа
+## Как проверить частичный сбой
 
 ```kotlin
 @Test
-fun retryAfterLostReply() = runTest {
-    var row = Score(17L, 8, false)
-    val storage = object : Scores {
-        override suspend fun read(number: Long) = row.also { check(it.number == number) }
-        override suspend fun markSent(number: Long) {
-            check(row.number == number)
-            row = row.copy(sent = true)
-        }
+fun retryReusesPublicationId() = runTest {
+    var row = Document("draft", true, "sample")
+    val store = object : DocumentStore {
+        override suspend fun find(id: String) = row.takeIf { it.id == id }
+        override suspend fun save(document: Document) { row = document }
     }
-    val entries = mutableMapOf<Long, Int>()
-    var calls = 0
-    val board = Board { number, points ->
-        entries[number] = points
-        calls++
-        if (calls == 1) error("reply lost")
+    val published = mutableMapOf<String, String>()
+    var offline = true
+    val service = Publisher { key, body ->
+        check(!offline)
+        published[key] = body
     }
+    var sequence = 0
+    fun open() = DocumentRepository(store, service) { "key-${++sequence}" }
 
-    assertFailsWith<IllegalStateException> {
-        ScoreRepository(storage, board).submit(17L)
-    }
-    assertFalse(row.sent)
-    assertEquals(mapOf(17L to 8), entries)
-
-    val restarted = ScoreRepository(storage, board)
-    restarted.submit(17L)
-    restarted.submit(17L)
-    assertTrue(row.sent)
-    assertEquals(2, calls)
-    assertEquals(mapOf(17L to 8), entries)
+    assertFailsWith<IllegalStateException> { open().publish(row.id) }
+    val saved = assertNotNull(row.publicationId)
+    assertTrue(published.isEmpty())
+    offline = false
+    assertEquals(saved, open().publish(row.id))
+    assertEquals(saved, open().publish(row.id))
+    assertEquals(1, sequence)
+    assertEquals(mapOf(saved to row.content), published)
 }
 ```
 
-Здесь подставное табло записывает результат до сбоя. Если бы ошибка происходила раньше записи, тест не проверял бы потерю ответа. Для второго испытания подготовь ещё одну попытку с номером 18 и теми же баллами. Должны остаться две записи.
+Создание репозитория заново исключает зависимость от поля старого экземпляра. Проверь также документ чужого автора. При отказе генератор, хранилище записи и сервис не должны вызываться.
 
-## Как выбирать зависимости
+## Где проходит граница
 
-Свяжи `Board` с сетевой реализацией в точке композиции приложения, а с подставной — в тесте. Если хранилище блокирует поток, назначь подходящий диспетчер в реализации доступа к данным. При одновременных вызовах контракт табло сохраняет один результат, но число сетевых запросов может вырасти. Если требуется ограничить и его, проверь совместное выполнение по ключу попытки.
+В отладочной конфигурации точка композиции связывает `Publisher` с реализацией в памяти, а в рабочей — с сетевым клиентом. В обоих случаях правило сохранения ключа остаётся в одном месте. Если публичная операция возвращает строку конкретной таблицы, смена схемы хранения затронет вызывающий код. В KMP проверь направление импортов по контрактам самой операции. Одна зависимость `:app → :shared` описывает расположение кода, но ещё не показывает, где защищено правило.
+
+- `Mutex` упорядочивает вызовы внутри одного экземпляра, включая ожидание сети. Для нескольких писателей потребуется атомарное назначение ключа в общем хранилище.
+- `CoroutineDispatcher` полезен для блокирующего источника. Например, реализация может выполнить чтение через `withContext(dispatcher) { storage.contains(id) }`. Этот выбор проверяй независимо от взаимного исключения.
+- `CacheStrategy` имеет смысл, когда разные операции чтения требуют разного порядка обращения к сети и кэшу. Для проверки ключа публикации достаточно подставного сервиса.

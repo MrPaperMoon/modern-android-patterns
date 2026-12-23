@@ -4,9 +4,9 @@
 
 Клиент вызывает операцию копирования у уже настроенного экземпляра. Тип объекта определяет, как воспроизвести его состояние.
 
-**Участники.** Палитра создаёт копию вместе с метками.
+**Участники.** Объект шаблона создаёт черновик с собственной коллекцией меток.
 
-Копия палитры получает собственный список меток. Палитра определяет, какие значения можно разделять между копиями.
+Копирование шаблона даёт черновик со своим набором меток. Правило копирования принадлежит шаблону и включает изменяемые коллекции.
 
 **Выигрыш.** Клиент получает настроенную копию через общий контракт и не воспроизводит детали сборки.
 
@@ -15,8 +15,8 @@
 ## Псевдокод
 
 ```text
-Palette.copy() = Palette(копия списка tags)
-a = Palette(["base"])
+Template.copy() = Template(копия списка tags)
+a = Template(["seed"])
 b = a.copy()
 b.tags.append("new")
 print size(a.tags), size(b.tags)
@@ -32,13 +32,13 @@ import java.util.List;
 
 class Demo {
     interface Prototype<T> { T copy(); }
-    record Palette(List<String> tags) implements Prototype<Palette> {
-        public Palette copy() { return new Palette(new ArrayList<>(tags)); }
+    record Template(List<String> tags) implements Prototype<Template> {
+        public Template copy() { return new Template(new ArrayList<>(tags)); }
     }
 
     public static void main(String[] args) {
-        Palette a = new Palette(new ArrayList<>(List.of("base")));
-        Palette b = a.copy();
+        Template a = new Template(new ArrayList<>(List.of("seed")));
+        Template b = a.copy();
         b.tags().add("new");
         System.out.println(a.tags().size() + " " + b.tags().size());
     }
@@ -52,14 +52,14 @@ package main
 
 import "fmt"
 
-type Palette struct{ Tags []string }
+type Template struct{ Tags []string }
 
-func (t Palette) Clone() Palette {
-	return Palette{append([]string(nil), t.Tags...)}
+func (t Template) Clone() Template {
+	return Template{append([]string(nil), t.Tags...)}
 }
 
 func main() {
-	a := Palette{[]string{"base"}}
+	a := Template{[]string{"seed"}}
 	b := a.Clone()
 	b.Tags = append(b.Tags, "new")
 	fmt.Println(len(a.Tags), len(b.Tags))
@@ -84,16 +84,16 @@ struct Prototype {
     virtual int size() const = 0;
     virtual ~Prototype() = default;
 };
-struct Palette : Prototype {
+struct Template : Prototype {
     vector<string> tags;
-    unique_ptr<Prototype> clone() const override { return make_unique<Palette>(*this); }
+    unique_ptr<Prototype> clone() const override { return make_unique<Template>(*this); }
     void add(string tag) override { tags.push_back(tag); }
     int size() const override { return static_cast<int>(tags.size()); }
 };
 
 int main() {
-    Palette original;
-    original.add("base");
+    Template original;
+    original.add("seed");
     auto copy = original.clone();
     copy->add("new");
     std::cout << original.size() << ' ' << copy->size() << '\n';
@@ -107,14 +107,14 @@ from dataclasses import dataclass
 
 
 @dataclass
-class Palette:
+class Template:
     tags: list[str]
 
     def clone(self):
-        return Palette(self.tags.copy())
+        return Template(self.tags.copy())
 
 
-original = Palette(["base"])
+original = Template(["seed"])
 draft = original.clone()
 draft.tags.append("new")
 print(len(original.tags), len(draft.tags))

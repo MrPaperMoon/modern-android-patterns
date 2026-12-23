@@ -27,6 +27,15 @@
 
 В [проекте заметок](examples/pin-note/README.md) у команды «Закрепить» три разных исхода могут привести к одному и тому же списку. [Шесть примеров BDD](examples/pin-note/docs/requirements.md#примеры-bdd) помогают увидеть, зачем [правилу закрепления](examples/pin-note/notes/README.md#правило-закрепления) возвращать причину решения. [Псевдокод и сверка](examples/pin-note/docs/features/pin-note.md) показывают, как исправить порядок проверок без пересмотра ТЗ. Учебный проект хранится отдельно от навыков.
 
+## Примеры по темам
+
+| Задача | С чего начать | Как проверить решение |
+| --- | --- | --- |
+| Таймер сна | [Критерии и BDD](skills/define-business-requirements/references/sleep-timer.md) | [Модули плеера](skills/systeam-design/references/sleep-timer.md) и [выбор паттернов](skills/select-module-patterns/references/sleep-timer.md) |
+| Редактор шаблонов | [Граница MVP](skills/define-business-requirements/references/template-editor-mvp.md) | [Предпросмотр и сохранение в список](skills/systeam-design/references/template-list.md) |
+| Android mesh | [Публичные и внутренние операции](skills/define-business-requirements/references/android-mesh-server.md) | [Вызовы между узлами](skills/systeam-design/references/android-mesh-server.md) и [события Nearby](skills/implement-android-code/references/mesh-connections.md) |
+| Совместный просмотр | [Как уточнить сигналинг WebRTC](skills/define-business-requirements/references/webrtc-signaling.md) | [Применение SDP и повторная отправка offer](skills/implement-android-code/references/webrtc.md) |
+
 ## Примеры запросов
 
 На примере вымышленного редактора мозаики можно пройти от [критериев приёмки](skills/define-business-requirements/references/mirror-paint.md) к [схеме модулей](skills/systeam-design/references/mirror-paint.md) и [выбору паттернов](skills/select-module-patterns/references/mirror-paint.md).
@@ -37,9 +46,17 @@
 
 **Уточнить требования**
 
+> Используй $define-business-requirements. В аудиоплеере нужен таймер сна. Разбери, что произойдёт при продлении таймера и с какой позиции продолжится запись после остановки. Выдели открытые вопросы и составь BDD-сценарии.
+
+**Проверить пересечение правил**
+
 > Используй $define-business-requirements. В мозаике одно касание красит клетку и её отражение. Защищённые клетки менять нельзя. Уточни, как поступить с парой, если защищена только одна клетка, и составь примеры для приёмки.
 
 **Проверить UX по описанию, макету или коду**
+
+> Используй $design-product-ux. Контакты уже можно выбирать по имени, но экран ждёт загрузки всех фотографий. Разбери загрузку и обновление списка так, чтобы сохранить выбор и позицию прокрутки.
+
+**Проверить каталог с отложенной загрузкой**
 
 > Используй $design-product-ux. В каталоге тканей названия и артикулы готовы сразу, образцы цвета загружаются позже. Предложи, как выбрать ткань по артикулу и сохранить позицию при обновлении. Код пока не меняй.
 

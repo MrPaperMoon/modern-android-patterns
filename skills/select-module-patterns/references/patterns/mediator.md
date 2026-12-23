@@ -4,9 +4,9 @@
 
 Участники посылают события координатору. Он определяет, какие другие участники должны отреагировать.
 
-**Участники.** Список сообщает о выборе образца, координатор обновляет панель деталей.
+**Участники.** Список сообщает о выборе выпуска, координатор обновляет панель деталей.
 
-Выбор образца в списке должен обновить панель деталей. Компонент списка сообщает о выборе посреднику, который координирует участников экрана.
+Выбор выпуска в списке должен обновить панель деталей. Компонент списка сообщает о выборе посреднику, который координирует участников экрана.
 
 **Выигрыш.** Список можно заменить независимо от панели. Правила взаимодействия проверяются через одно событие.
 
@@ -17,11 +17,11 @@
 ```text
 List.choose(id) сообщает посреднику о выборе
 ScreenCoordinator связывает событие списка с Details.show(id)
-list.choose("sample7")
+list.choose("item3")
 print details.selected
 ```
 
-Ожидаемый вывод примеров — `sample7`.
+Ожидаемый вывод примеров — `item3`.
 
 ## Java
 
@@ -29,20 +29,20 @@ print details.selected
 import java.util.function.Consumer;
 
 class Demo {
-    static class Samples {
+    static class Episodes {
         Consumer<String> onSelect;
         void choose(String id) { onSelect.accept(id); }
     }
     static class Details { String selected = ""; }
-    record ScreenCoordinator(Samples list, Details details) {
+    record ScreenCoordinator(Episodes list, Details details) {
         void connect() { list.onSelect = id -> details.selected = id; }
     }
 
     public static void main(String[] args) {
-        Samples list = new Samples();
+        Episodes list = new Episodes();
         Details details = new Details();
         new ScreenCoordinator(list, details).connect();
-        list.choose("sample7");
+        list.choose("item3");
         System.out.println(details.selected);
     }
 }
@@ -55,13 +55,13 @@ package main
 
 import "fmt"
 
-type Samples struct{ onSelect func(string) }
+type Episodes struct{ onSelect func(string) }
 
-func (e Samples) Choose(id string) { e.onSelect(id) }
+func (e Episodes) Choose(id string) { e.onSelect(id) }
 
 type Details struct{ selected string }
 type ScreenCoordinator struct {
-	list    *Samples
+	list    *Episodes
 	details *Details
 }
 
@@ -70,9 +70,9 @@ func (s ScreenCoordinator) Connect() {
 }
 
 func main() {
-	list, details := &Samples{}, &Details{}
+	list, details := &Episodes{}, &Details{}
 	ScreenCoordinator{list, details}.Connect()
-	list.Choose("sample7")
+	list.Choose("item3")
 	fmt.Println(details.selected)
 }
 ```
@@ -86,23 +86,23 @@ func main() {
 using std::string;
 using std::function;
 
-struct Samples {
+struct Episodes {
     function<void(string)> onSelect;
     void choose(string id) { onSelect(id); }
 };
 struct Details { string selected; };
 struct ScreenCoordinator {
-    Samples& list;
+    Episodes& list;
     Details& details;
     void connect() { list.onSelect = [this](string id) { details.selected = id; }; }
 };
 
 int main() {
-    Samples list;
+    Episodes list;
     Details details;
     ScreenCoordinator screen{list, details};
     screen.connect();
-    list.choose("sample7");
+    list.choose("item3");
     std::cout << details.selected << '\n';
 }
 ```
@@ -110,9 +110,9 @@ int main() {
 ## Python
 
 ```python
-class Samples:
-    def choose(self, sample):
-        self.on_select(sample)
+class Episodes:
+    def choose(self, episode):
+        self.on_select(episode)
 
 
 class Details:
@@ -120,16 +120,16 @@ class Details:
 
 
 class ScreenCoordinator:
-    def __init__(self, samples, details):
+    def __init__(self, episodes, details):
         self.details = details
-        samples.on_select = self.selected
+        episodes.on_select = self.selected
 
-    def selected(self, sample):
-        self.details.selected = sample
+    def selected(self, episode):
+        self.details.selected = episode
 
 
-samples, details = Samples(), Details()
-screen = ScreenCoordinator(samples, details)
-samples.choose("sample7")
+episodes, details = Episodes(), Details()
+screen = ScreenCoordinator(episodes, details)
+episodes.choose("item3")
 print(details.selected)
 ```

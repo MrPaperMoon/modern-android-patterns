@@ -4,9 +4,9 @@
 
 Издатель поддерживает подписки и сообщает зарегистрированным получателям об изменении. Набор получателей определяется при подключении.
 
-**Участники.** Сеанс рисования вызывает обработчики экрана и панели при одном изменении цвета.
+**Участники.** Сеанс плеера вызывает обработчики экрана и панели при одном изменении названия.
 
-Сеанс рисования сообщает об изменении выбранного цвета. Он хранит подписчиков через один контракт.
+Плеер сообщает подписчикам, что у выпуска изменилось название. Он хранит подписчиков через один контракт.
 
 **Выигрыш.** Экран и системная панель подключаются независимо, издателю достаточно передать одно событие.
 
@@ -17,7 +17,7 @@
 ```text
 publisher.subscribe(screen.render)
 publisher.subscribe(panel.render)
-publisher.emit("ochre") вызывает обе подписки
+publisher.emit("item3") вызывает обе подписки
 print число обновлённых компонентов
 ```
 
@@ -42,7 +42,7 @@ class Demo {
         List<String> updates = new ArrayList<>();
         session.subscribe(title -> updates.add("screen " + title));
         session.subscribe(title -> updates.add("panel " + title));
-        session.emit("ochre");
+        session.emit("item3");
         System.out.println(updates.size());
     }
 }
@@ -69,7 +69,7 @@ func main() {
 	updates := []string{}
 	s.Subscribe(func(title string) { updates = append(updates, "screen "+title) })
 	s.Subscribe(func(title string) { updates = append(updates, "panel "+title) })
-	s.Emit("ochre")
+	s.Emit("item3")
 	fmt.Println(len(updates))
 }
 ```
@@ -100,7 +100,7 @@ int main() {
     vector<string> updates;
     session.subscribe([&](string title) { updates.push_back("screen " + title); });
     session.subscribe([&](string title) { updates.push_back("panel " + title); });
-    session.emit("ochre");
+    session.emit("item3");
     std::cout << updates.size() << '\n';
 }
 ```
@@ -124,6 +124,6 @@ session = Session()
 updates = []
 session.subscribe(lambda title: updates.append("screen " + title))
 session.subscribe(lambda title: updates.append("panel " + title))
-session.emit("ochre")
+session.emit("item3")
 print(len(updates))
 ```

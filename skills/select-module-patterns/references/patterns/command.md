@@ -4,9 +4,9 @@
 
 Запрос представлен самостоятельным объектом или вызываемым значением, которое содержит всё необходимое для конкретного действия.
 
-**Участники.** AddColor хранит получателя и название цвета. Исполнитель запускает сохранённую команду позже.
+**Участники.** AddTrack хранит получателя и название трека. Исполнитель запускает сохранённую команду позже.
 
-В палитру можно добавить цвет по отложенной команде. Объект команды связывает получателя и параметры, а планировщик выбирает момент исполнения.
+Редактор очереди воспроизведения откладывает добавление трека. Объект команды связывает получателя и параметры, а планировщик выбирает момент исполнения.
 
 **Выигрыш.** Команду можно поставить в очередь, передать другому исполнителю и проверить независимо от кнопки.
 
@@ -15,13 +15,13 @@
 ## Псевдокод
 
 ```text
-AddColor(colors, title).execute(): colors.append(title)
-pending = AddColor(colors, "ochre")
+AddTrack(queue, title).execute(): queue.append(title)
+pending = AddTrack(playlist, "demo")
 исполнитель вызывает pending.execute()
-print colors[0]
+print playlist[0]
 ```
 
-Ожидаемый вывод примеров — `ochre`.
+Ожидаемый вывод примеров — `demo`.
 
 ## Java
 
@@ -31,15 +31,15 @@ import java.util.List;
 
 class Demo {
     interface Command { void execute(); }
-    record AddColor(List<String> colors, String title) implements Command {
-        public void execute() { colors.add(title); }
+    record AddTrack(List<String> queue, String title) implements Command {
+        public void execute() { queue.add(title); }
     }
 
     public static void main(String[] args) {
-        List<String> colors = new ArrayList<>();
-        Command pending = new AddColor(colors, "ochre");
+        List<String> queue = new ArrayList<>();
+        Command pending = new AddTrack(queue, "demo");
         pending.execute();
-        System.out.println(colors.get(0));
+        System.out.println(queue.get(0));
     }
 }
 ```
@@ -52,18 +52,18 @@ package main
 import "fmt"
 
 type Command interface{ Execute() }
-type AddColor struct {
-	colors *[]string
+type AddTrack struct {
+	queue *[]string
 	title string
 }
 
-func (c AddColor) Execute() { *c.colors = append(*c.colors, c.title) }
+func (c AddTrack) Execute() { *c.queue = append(*c.queue, c.title) }
 
 func main() {
-	var colors []string
-	var pending Command = AddColor{&colors, "ochre"}
+	var queue []string
+	var pending Command = AddTrack{&queue, "demo"}
 	pending.Execute()
-	fmt.Println(colors[0])
+	fmt.Println(queue[0])
 }
 ```
 
@@ -78,17 +78,17 @@ using std::string;
 using std::vector;
 using std::function;
 
-struct AddColor {
-    vector<string>& colors;
+struct AddTrack {
+    vector<string>& queue;
     string title;
-    void operator()() const { colors.push_back(title); }
+    void operator()() const { queue.push_back(title); }
 };
 
 int main() {
-    vector<string> colors;
-    function<void()> pending = AddColor{colors, "ochre"};
+    vector<string> queue;
+    function<void()> pending = AddTrack{queue, "demo"};
     pending();
-    std::cout << colors.front() << '\n';
+    std::cout << queue.front() << '\n';
 }
 ```
 
@@ -99,16 +99,16 @@ from dataclasses import dataclass
 
 
 @dataclass
-class AddColor:
-    colors: list[str]
+class AddTrack:
+    queue: list[str]
     title: str
 
     def execute(self):
-        self.colors.append(self.title)
+        self.queue.append(self.title)
 
 
-colors = []
-pending = AddColor(colors, "ochre")
+queue = []
+pending = AddTrack(queue, "demo")
 pending.execute()
-print(colors[0])
+print(queue[0])
 ```

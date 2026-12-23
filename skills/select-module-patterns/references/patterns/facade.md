@@ -6,7 +6,7 @@
 
 **Участники.** Публикатор координирует выдачу адреса, загрузку и подтверждение. Каждый клиент отвечает за свой шаг.
 
-Публикация схемы требует получить адрес загрузки, передать содержимое и подтвердить результат. Фасад предоставляет приложению одну операцию publish.
+Публикация клипа требует получить адрес загрузки, передать содержимое и подтвердить результат. Фасад предоставляет приложению одну операцию publish.
 
 **Выигрыш.** Потребители освобождаются от порядка вызовов трёх клиентов и знания их форматов.
 
@@ -15,14 +15,14 @@
 ## Псевдокод
 
 ```text
-Publisher.publish(diagram):
-    target = ticketClient.allocate(diagram)
-    receipt = uploadClient.send(target, diagram)
+Publisher.publish(clip):
+    target = ticketClient.allocate(clip)
+    receipt = uploadClient.send(target, clip)
     return catalog.confirm(receipt)
-print publisher.publish("plan")
+print publisher.publish("demo")
 ```
 
-Ожидаемый вывод примеров — `published plan`.
+Ожидаемый вывод примеров — `published demo`.
 
 ## Java
 
@@ -33,16 +33,16 @@ class Demo {
     record Publisher(Function<String, String> allocate,
                      java.util.function.BiFunction<String, String, String> upload,
                      Function<String, String> confirm) {
-        String publish(String diagram) {
-            String target = allocate.apply(diagram);
-            return confirm.apply(upload.apply(target, diagram));
+        String publish(String clip) {
+            String target = allocate.apply(clip);
+            return confirm.apply(upload.apply(target, clip));
         }
     }
 
     public static void main(String[] args) {
-        Publisher publisher = new Publisher(diagram -> "slot", (target, diagram) -> diagram,
+        Publisher publisher = new Publisher(clip -> "slot", (target, clip) -> clip,
                                             receipt -> "published " + receipt);
-        System.out.println(publisher.publish("plan"));
+        System.out.println(publisher.publish("demo"));
     }
 }
 ```
@@ -60,18 +60,18 @@ type Publisher struct {
 	confirm  func(string) string
 }
 
-func (p Publisher) Publish(diagram string) string {
-	target := p.allocate(diagram)
-	return p.confirm(p.upload(target, diagram))
+func (p Publisher) Publish(clip string) string {
+	target := p.allocate(clip)
+	return p.confirm(p.upload(target, clip))
 }
 
 func main() {
 	p := Publisher{
 		allocate: func(string) string { return "slot" },
-		upload:   func(target, diagram string) string { return diagram },
+		upload:   func(target, clip string) string { return clip },
 		confirm:  func(receipt string) string { return "published " + receipt },
 	}
-	fmt.Println(p.Publish("plan"))
+	fmt.Println(p.Publish("demo"))
 }
 ```
 
@@ -88,19 +88,19 @@ struct Publisher {
     function<string(string)> allocate;
     function<string(string, string)> upload;
     function<string(string)> confirm;
-    string publish(string diagram) const {
-        auto target = allocate(diagram);
-        return confirm(upload(target, diagram));
+    string publish(string clip) const {
+        auto target = allocate(clip);
+        return confirm(upload(target, clip));
     }
 };
 
 int main() {
     Publisher p{
         [](string) { return "slot"; },
-        [](string, string diagram) { return diagram; },
+        [](string, string clip) { return clip; },
         [](string receipt) { return "published " + receipt; }
     };
-    std::cout << p.publish("plan") << '\n';
+    std::cout << p.publish("demo") << '\n';
 }
 ```
 
@@ -117,12 +117,12 @@ class Publisher:
     upload: Callable
     confirm: Callable
 
-    def publish(self, diagram):
-        target = self.allocate(diagram)
-        return self.confirm(self.upload(target, diagram))
+    def publish(self, clip):
+        target = self.allocate(clip)
+        return self.confirm(self.upload(target, clip))
 
 
-publisher = Publisher(lambda diagram: "slot", lambda target, diagram: diagram,
+publisher = Publisher(lambda clip: "slot", lambda target, clip: clip,
                       lambda receipt: f"published {receipt}")
-print(publisher.publish("plan"))
+print(publisher.publish("demo"))
 ```

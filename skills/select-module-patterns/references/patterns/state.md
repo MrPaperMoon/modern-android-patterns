@@ -4,9 +4,9 @@
 
 Контекст направляет событие текущему объекту состояния. Реакция зависит от этого состояния и может привести к переходу в другое.
 
-**Участники.** Панель принимает нажатие. Collapsed и Expanded выбирают новое состояние с учётом текущего режима.
+**Участники.** Плеер принимает нажатие. Paused и Playing выбирают новое состояние с учётом текущего режима.
 
-Кнопка панели переключает свёрнутое и раскрытое состояния. Каждое состояние определяет реакцию на нажатие.
+Одна кнопка плеера запускает запись или ставит её на паузу в зависимости от текущего состояния. Каждое состояние определяет реакцию на нажатие.
 
 **Выигрыш.** Правила перехода сосредоточены у конкретного состояния. Переход легко проверить последовательностью событий.
 
@@ -15,34 +15,34 @@
 ## Псевдокод
 
 ```text
-Collapsed.press() → Expanded
-Expanded.press() → Collapsed
-Panel.press(): state = state.press()
-нажать дважды из Collapsed и вывести имя состояния
+Paused.press() → Playing
+Playing.press() → Paused
+Player.press(): state = state.press()
+нажать дважды из Paused и вывести имя состояния
 ```
 
-Ожидаемый вывод примеров — `collapsed`.
+Ожидаемый вывод примеров — `paused`.
 
 ## Java
 
 ```java
 class Demo {
     interface Mode { Mode press(); String label(); }
-    static class Collapsed implements Mode {
-        public Mode press() { return new Expanded(); }
-        public String label() { return "collapsed"; }
+    static class Paused implements Mode {
+        public Mode press() { return new Playing(); }
+        public String label() { return "paused"; }
     }
-    static class Expanded implements Mode {
-        public Mode press() { return new Collapsed(); }
-        public String label() { return "expanded"; }
+    static class Playing implements Mode {
+        public Mode press() { return new Paused(); }
+        public String label() { return "playing"; }
     }
-    static class Panel {
-        Mode mode = new Collapsed();
+    static class Player {
+        Mode mode = new Paused();
         void press() { mode = mode.press(); }
     }
 
     public static void main(String[] args) {
-        Panel p = new Panel();
+        Player p = new Player();
         p.press();
         p.press();
         System.out.println(p.mode.label());
@@ -61,20 +61,20 @@ type Mode interface {
 	Press() Mode
 	Label() string
 }
-type Collapsed struct{}
-type Expanded struct{}
+type Paused struct{}
+type Playing struct{}
 
-func (Collapsed) Press() Mode    { return Expanded{} }
-func (Collapsed) Label() string  { return "collapsed" }
-func (Expanded) Press() Mode   { return Collapsed{} }
-func (Expanded) Label() string { return "expanded" }
+func (Paused) Press() Mode    { return Playing{} }
+func (Paused) Label() string  { return "paused" }
+func (Playing) Press() Mode   { return Paused{} }
+func (Playing) Label() string { return "playing" }
 
-type Panel struct{ mode Mode }
+type Player struct{ mode Mode }
 
-func (p *Panel) Press() { p.mode = p.mode.Press() }
+func (p *Player) Press() { p.mode = p.mode.Press() }
 
 func main() {
-	p := Panel{Collapsed{}}
+	p := Player{Paused{}}
 	p.Press()
 	p.Press()
 	fmt.Println(p.mode.Label())
@@ -96,22 +96,22 @@ struct Mode {
     virtual string label() const = 0;
     virtual ~Mode() = default;
 };
-struct Collapsed : Mode {
+struct Paused : Mode {
     unique_ptr<Mode> press() const override;
-    string label() const override { return "collapsed"; }
+    string label() const override { return "paused"; }
 };
-struct Expanded : Mode {
-    unique_ptr<Mode> press() const override { return make_unique<Collapsed>(); }
-    string label() const override { return "expanded"; }
+struct Playing : Mode {
+    unique_ptr<Mode> press() const override { return make_unique<Paused>(); }
+    string label() const override { return "playing"; }
 };
-unique_ptr<Mode> Collapsed::press() const { return make_unique<Expanded>(); }
-struct Panel {
-    unique_ptr<Mode> mode = make_unique<Collapsed>();
+unique_ptr<Mode> Paused::press() const { return make_unique<Playing>(); }
+struct Player {
+    unique_ptr<Mode> mode = make_unique<Paused>();
     void press() { mode = mode->press(); }
 };
 
 int main() {
-    Panel p;
+    Player p;
     p.press();
     p.press();
     std::cout << p.mode->label() << '\n';
@@ -121,30 +121,30 @@ int main() {
 ## Python
 
 ```python
-class Collapsed:
-    label = "collapsed"
+class Paused:
+    label = "paused"
 
     def press(self):
-        return Expanded()
+        return Playing()
 
 
-class Expanded:
-    label = "expanded"
+class Playing:
+    label = "playing"
 
     def press(self):
-        return Collapsed()
+        return Paused()
 
 
-class Panel:
+class Player:
     def __init__(self):
-        self.mode = Collapsed()
+        self.mode = Paused()
 
     def press(self):
         self.mode = self.mode.press()
 
 
-panel = Panel()
-panel.press()
-panel.press()
-print(panel.mode.label)
+player = Player()
+player.press()
+player.press()
+print(player.mode.label)
 ```
