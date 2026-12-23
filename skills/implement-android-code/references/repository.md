@@ -42,35 +42,9 @@ class DocumentRepository(
 
 ## Как проверить частичный сбой
 
-```kotlin
-@Test
-fun retryReusesPublicationId() = runTest {
-    var row = Document("draft", true, "sample")
-    val store = object : DocumentStore {
-        override suspend fun find(id: String) = row.takeIf { it.id == id }
-        override suspend fun save(document: Document) { row = document }
-    }
-    val published = mutableMapOf<String, String>()
-    var offline = true
-    val service = Publisher { key, body ->
-        check(!offline)
-        published[key] = body
-    }
-    var sequence = 0
-    fun open() = DocumentRepository(store, service) { "key-${++sequence}" }
+В отладочной сборке открой черновик автора. Прерви отправку после локального сохранения ключа и до записи на сервисе. Зафиксируй ключ, заново открой документ, восстанови связь и повтори публикацию. Убедись по сохранённой записи и ответу сервиса, что использован прежний ключ и публикация одна. Новый экземпляр репозитория исключает зависимость от поля старого экземпляра.
 
-    assertFailsWith<IllegalStateException> { open().publish(row.id) }
-    val saved = assertNotNull(row.publicationId)
-    assertTrue(published.isEmpty())
-    offline = false
-    assertEquals(saved, open().publish(row.id))
-    assertEquals(saved, open().publish(row.id))
-    assertEquals(1, sequence)
-    assertEquals(mapOf(saved to row.content), published)
-}
-```
-
-Создание репозитория заново исключает зависимость от поля старого экземпляра. Проверь также документ чужого автора. При отказе генератор, хранилище записи и сервис не должны вызываться.
+При попытке опубликовать документ чужого автора ожидается отказ без новой публикации. Для этой сверки достаточно демо с двумя пользователями.
 
 ## Где проходит граница
 
