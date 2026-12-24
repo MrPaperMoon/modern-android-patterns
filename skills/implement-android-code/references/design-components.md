@@ -62,6 +62,29 @@
 
 Заодно проверь контраст. У белой подписи на `Color.Gray` (`#888888`) он около 3,54∶1. Для обычного текста 14 sp [Android рекомендует минимум 4,5∶1](https://developer.android.com/guide/topics/ui/accessibility/apps). При задаче исправить читаемость подбери контрастную пару для активного действия и сохрани текстовое объяснение ошибки.
 
+## Как разделить Compose-экран
+
+Кнопка подтверждения нужна только этому мастеру. Объяви её рядом с экраном в том же файле. Владелец состояния передаёт готовность к отправке и действие. Никаких сведений о полях формы кнопке не требуется.
+
+```kotlin
+@Composable
+fun WizardScreen(title: String, canConfirm: Boolean, onConfirm: () -> Unit) {
+    Column {
+        Text(title)
+        ConfirmButton(enabled = canConfirm, onClick = onConfirm)
+    }
+}
+
+@Composable
+private fun ConfirmButton(enabled: Boolean, onClick: () -> Unit) {
+    Button(onClick = onClick, enabled = enabled) {
+        Text(stringResource(R.string.confirm))
+    }
+}
+```
+
+Внутри `Column` остался вызов. Объявления `fun confirm()` и `@Composable fun ConfirmButton(…)` внутри `WizardScreen` или его слотов были бы ошибкой на ревью. Если действие уже есть у владельца состояния, передай ссылку на метод, например `viewModel::confirm`. Для передачи аргумента достаточно `onClick = { onSelect(item.id) }`.
+
 ## Как оформить простой компонент
 
 Если нужен стандартный стиль, оставь значения библиотеки. Для нового оформления с той же ролью во всём приложении измени тему и проверь остальные места использования. Для особой роли, например предупреждения, сначала найди существующую пару фона и содержимого. При необходимости [расширь тему](https://developer.android.com/develop/ui/compose/designsystems/custom) парой `warningContainer` и `onWarningContainer` и определи её в поддерживаемых схемах.

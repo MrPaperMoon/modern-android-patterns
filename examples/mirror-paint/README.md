@@ -43,7 +43,7 @@ if (paint(strip, 2, Color.BLUE) == Blocked) {
 
 ![Свойства Applied в Dokka с пояснениями к изменённым клеткам, новой полосе и всем целям](docs/images/applied.png)
 
-Какое из двух чисел показывать в счётчике редактора, [пока не решено](../../skills/define-business-requirements/references/mirror-paint.md#что-осталось-уточнить). Библиотека возвращает оба множества.
+Если клетка 2 синяя, а 4 белая, синий мазок по позиции 2 вернёт `targets = [2, 4]` и `changed = [4]`. Число целей даёт `targets.size`, число изменённых клеток — `changed.size`.
 
 ## Справочник API
 
