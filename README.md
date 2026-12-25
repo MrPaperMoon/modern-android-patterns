@@ -24,7 +24,11 @@
 
 > Используй $implement-android-code. В корзине два быстрых нажатия «+» должны добавить две единицы товара. Реализуй немедленный отклик и проверь, что запоздалый ответ сервера не отменяет последнее изменение.
 
-Вы определяете поведение и границы задачи. Product Owner [организует работу команды](skills/implement-android-code/references/agent-team.md) и показывает на примере, когда нужно ваше решение. До реализации нового правила вы увидите [псевдокод и ручную сверку с BDD](skills/implement-android-code/references/feature-workflow.md#зеркальный-мазок). Как только заработает первый сценарий, команда покажет [демо](skills/implement-android-code/references/feature-workflow.md#демо). При сдаче Kotlin-фичи получите [руководство и справочник API](skills/implement-android-code/references/documentation.md) и [результат независимой приёмки](skills/implement-android-code/references/agent-team.md#воронка).
+Вы определяете поведение и границы задачи. Product Owner ведёт продуктовый бэклог, уточняет спорные решения и показывает результат. Product Manager [управляет командой](skills/implement-android-code/references/agent-team.md) и передаёт ваши решения всем, чьи задачи они затрагивают.
+
+В [Jira-flow](skills/implement-android-code/references/jira-flow.md) есть три типа задач. Фича меняет поведение, багфикс восстанавливает его, исследование отвечает на открытый вопрос. Каждый багфикс связан с фичей, для которой нарушен согласованный сценарий. [Правила связей](skills/implement-android-code/references/jira-flow.md#связи-задач) показывают, когда ошибка блокирует сдачу и как снять блокировку.
+
+До реализации нового правила вы увидите [псевдокод и ручную сверку с BDD](skills/implement-android-code/references/feature-workflow.md#зеркальный-мазок). Как только заработает первый сценарий, Product Owner покажет [демо](skills/implement-android-code/references/feature-workflow.md#демо). При сдаче Kotlin-фичи получите [руководство и справочник API](skills/implement-android-code/references/documentation.md) и [два независимых заключения «Воронки»](skills/implement-android-code/references/agent-team.md#воронка) по реализации и поведению продукта.
 
 ## Примеры по темам
 
